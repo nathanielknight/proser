@@ -218,6 +218,98 @@ impl<'a> App<'a> {
         }
     }
 
+    /// Reflow the current paragraph to fit within MAX_LINE_WIDTH
+    /// Maintains cursor position based on character offset within the paragraph
+    pub fn reflow_current_paragraph(&mut self) {
+        const MAX_LINE_WIDTH: usize = 55;
+
+        // Extract all needed data before any mutations
+        let paragraphs = self.get_paragraphs();
+        if paragraphs.is_empty() {
+            return;
+        }
+
+        let current_para_idx = self.get_current_paragraph_index();
+        let para = &paragraphs[current_para_idx];
+
+        // Get cursor position
+        let cursor = self.textarea.cursor();
+        let cursor_row = cursor.0;
+        let cursor_col = cursor.1;
+
+        // Get all lines of this paragraph and clone them
+        let lines = self.textarea.lines();
+        let para_lines: Vec<String> = lines[para.start_line..=para.end_line]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+
+        // Store paragraph boundaries
+        let para_start = para.start_line;
+        let para_end = para.end_line;
+
+        // Calculate character offset within paragraph
+        let mut char_offset = 0;
+        for (idx, line) in para_lines.iter().enumerate() {
+            let line_num = para_start + idx;
+            if line_num < cursor_row {
+                char_offset += line.len() + 1; // +1 for space joining lines
+            } else if line_num == cursor_row {
+                char_offset += cursor_col.min(line.len());
+                break;
+            }
+        }
+
+        // Join paragraph into single text
+        let para_text = para_lines.join(" ");
+
+        // Reflow the paragraph
+        let reflowed_lines = reflow_text(&para_text, MAX_LINE_WIDTH);
+
+        // Calculate new cursor position from character offset
+        let mut remaining_offset = char_offset;
+        let mut new_row = para_start;
+        let mut new_col = 0;
+
+        for (idx, line) in reflowed_lines.iter().enumerate() {
+            let line_len = line.len();
+            if remaining_offset <= line_len {
+                new_row = para_start + idx;
+                new_col = remaining_offset;
+                break;
+            }
+            remaining_offset = remaining_offset.saturating_sub(line_len + 1); // +1 for the space
+        }
+
+        // Rebuild the entire document with the reflowed paragraph
+        let all_lines = self.textarea.lines();
+        let mut new_lines = Vec::new();
+
+        // Lines before the paragraph
+        for line in &all_lines[..para_start] {
+            new_lines.push(line.clone());
+        }
+
+        // The reflowed paragraph
+        new_lines.extend(reflowed_lines);
+
+        // Lines after the paragraph
+        if para_end + 1 < all_lines.len() {
+            for line in &all_lines[para_end + 1..] {
+                new_lines.push(line.clone());
+            }
+        }
+
+        // Replace the entire textarea content
+        self.textarea = TextArea::from(new_lines);
+
+        // Move cursor to new position
+        self.textarea.move_cursor(tui_textarea::CursorMove::Jump(
+            new_row as u16,
+            new_col as u16,
+        ));
+    }
+
     pub fn move_to_next_paragraph(&mut self) {
         let paragraphs = self.get_paragraphs();
         let current_para_idx = self.get_current_paragraph_index();

@@ -166,8 +166,8 @@ fn handle_key_event(app: &mut App, key: KeyEvent) -> Result<()> {
 
     app.textarea.input(input);
 
-    // Auto line break if current line is too long
-    auto_break_line(&mut app.textarea);
+    // Reflow current paragraph if any line is too long
+    reflow_if_needed(app);
 
     let content_after = app.textarea.lines().join("\n");
     if content_before != content_after {
@@ -177,44 +177,31 @@ fn handle_key_event(app: &mut App, key: KeyEvent) -> Result<()> {
     Ok(())
 }
 
-/// Automatically break the current line if it exceeds the text width
-fn auto_break_line(textarea: &mut tui_textarea::TextArea) {
+/// Reflow the current paragraph if any line exceeds the text width
+fn reflow_if_needed(app: &mut App) {
     const MAX_LINE_WIDTH: usize = 55;
 
-    let cursor = textarea.cursor();
-    let current_row = cursor.0;
-    let lines = textarea.lines();
-
-    if current_row >= lines.len() {
+    // Check if any line in the current paragraph exceeds max width
+    let paragraphs = app.get_paragraphs();
+    if paragraphs.is_empty() {
         return;
     }
 
-    let current_line = &lines[current_row];
+    let current_para_idx = app.get_current_paragraph_index();
+    let para = &paragraphs[current_para_idx];
 
-    // Only break if line is longer than max width
-    if current_line.len() <= MAX_LINE_WIDTH {
-        return;
+    let lines = app.textarea.lines();
+    let mut needs_reflow = false;
+
+    for line_idx in para.start_line..=para.end_line {
+        if line_idx < lines.len() && lines[line_idx].len() > MAX_LINE_WIDTH {
+            needs_reflow = true;
+            break;
+        }
     }
 
-    // Find the last space before or at the max width
-    let break_point = current_line[..=MAX_LINE_WIDTH.min(current_line.len() - 1)]
-        .rfind(' ');
-
-    if let Some(space_pos) = break_point {
-        // Delete from space to end of line
-        let text_to_move = current_line[space_pos + 1..].to_string();
-
-        // Move cursor to the space position
-        textarea.move_cursor(tui_textarea::CursorMove::Jump(current_row as u16, space_pos as u16));
-
-        // Delete from cursor to end of line (Ctrl+K)
-        textarea.delete_line_by_end();
-
-        // Insert newline
-        textarea.insert_newline();
-
-        // Insert the moved text
-        textarea.insert_str(&text_to_move);
+    if needs_reflow {
+        app.reflow_current_paragraph();
     }
 }
 
