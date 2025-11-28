@@ -14,6 +14,7 @@ pub struct App<'a> {
     pub show_save_indicator: bool,
     pub save_indicator_until: Option<Instant>,
     pub quit_warning: bool,
+    pub scroll_offset: usize,
 }
 
 impl<'a> App<'a> {
@@ -50,6 +51,7 @@ impl<'a> App<'a> {
             show_save_indicator: false,
             save_indicator_until: None,
             quit_warning: false,
+            scroll_offset: 0,
         })
     }
 
@@ -194,6 +196,25 @@ impl<'a> App<'a> {
                 first_para.start_line as u16,
                 0,
             ));
+        }
+    }
+
+    /// Adjust scroll offset to keep cursor visible within the viewport
+    pub fn adjust_scroll(&mut self, viewport_height: usize) {
+        let cursor_row = self.textarea.cursor().0;
+
+        // Keep some padding lines above/below cursor when possible
+        const SCROLL_PADDING: usize = 3;
+
+        // If cursor is above the visible area, scroll up
+        if cursor_row < self.scroll_offset + SCROLL_PADDING {
+            self.scroll_offset = cursor_row.saturating_sub(SCROLL_PADDING);
+        }
+
+        // If cursor is below the visible area, scroll down
+        if cursor_row >= self.scroll_offset + viewport_height.saturating_sub(SCROLL_PADDING) {
+            self.scroll_offset = cursor_row
+                .saturating_sub(viewport_height.saturating_sub(1).saturating_sub(SCROLL_PADDING));
         }
     }
 

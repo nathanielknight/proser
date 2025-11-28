@@ -61,6 +61,10 @@ fn main() -> Result<()> {
 
 fn run_app(terminal: &mut Terminal<CrosstermBackend<Stdout>>, app: &mut App) -> Result<()> {
     loop {
+        // Adjust scroll to keep cursor visible
+        let viewport_height = terminal.size()?.height.saturating_sub(2) as usize; // Subtract top and bottom status bars
+        app.adjust_scroll(viewport_height);
+
         terminal.draw(|f| ui::draw(f, app))?;
 
         // Update save indicator
@@ -120,6 +124,20 @@ fn handle_key_event(app: &mut App, key: KeyEvent) -> Result<()> {
             app.textarea.delete_line_by_end();
             let content_after = app.textarea.lines().join("\n");
             if content_before != content_after {
+                app.mark_dirty();
+            }
+            return Ok(());
+        }
+        (KeyCode::Char('z'), KeyModifiers::CONTROL) => {
+            // Undo
+            if app.textarea.undo() {
+                app.mark_dirty();
+            }
+            return Ok(());
+        }
+        (KeyCode::Char('y'), KeyModifiers::CONTROL) => {
+            // Redo
+            if app.textarea.redo() {
                 app.mark_dirty();
             }
             return Ok(());

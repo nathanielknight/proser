@@ -102,7 +102,8 @@ fn draw_text_area(f: &mut Frame, app: &App, area: Rect) {
     let lines = app.textarea.lines();
     let mut y = 0;
 
-    for (line_idx, line) in lines.iter().enumerate() {
+    // Start rendering from the scroll offset
+    for (line_idx, line) in lines.iter().enumerate().skip(app.scroll_offset) {
         if y >= text_area.height {
             break;
         }
@@ -137,11 +138,14 @@ fn draw_text_area(f: &mut Frame, app: &App, area: Rect) {
     }
 
     // Set cursor position - tui-textarea cursor is (row, col)
+    // Adjust for scroll offset
     let cursor = app.textarea.cursor();
-    if cursor.0 < text_area.height as usize {
+    let cursor_row_in_viewport = cursor.0.saturating_sub(app.scroll_offset);
+
+    if cursor_row_in_viewport < text_area.height as usize {
         f.set_cursor_position((
             text_area.x + cursor.1.min(text_area.width as usize - 1) as u16,
-            text_area.y + cursor.0 as u16,
+            text_area.y + cursor_row_in_viewport as u16,
         ));
     }
 }

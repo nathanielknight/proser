@@ -68,6 +68,8 @@ proser
 ### Application Commands
 - `Ctrl+S` - Save file
 - `Ctrl+Q` - Quit (with unsaved changes warning)
+- `Ctrl+Z` - Undo last change
+- `Ctrl+Y` - Redo last undo
 
 ## Status Information
 
