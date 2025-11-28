@@ -2,7 +2,7 @@ THIS IS SLOP.
 
 TODO: Rewrite.
 
-# Prose
+# Proser
 
 A minimal, distraction-free terminal application for writing prose, built with Rust and Ratatui.
 
@@ -31,13 +31,13 @@ cargo build --release
 
 ```bash
 # Open an existing file
-prose myfile.txt
+proser myfile.txt
 
 # Create a new file (and parent directories if needed)
-prose path/to/new/file.md
+proser path/to/new/file.md
 
 # Show usage
-prose
+proser
 ```
 
 ## Keybindings
@@ -77,7 +77,7 @@ prose
 
 ## Color Scheme
 
-Prose uses your terminal's built-in color scheme:
+Proser uses your terminal's built-in color scheme:
 - Background: Terminal default
 - Current paragraph: Terminal default foreground
 - Dimmed paragraphs: Dark gray

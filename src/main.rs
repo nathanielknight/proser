@@ -23,7 +23,7 @@ fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
 
     if args.len() != 2 {
-        eprintln!("Usage: prose <filename>");
+        eprintln!("Usage: {} <filename>", env!("CARGO_PKG_NAME"));
         std::process::exit(1);
     }
 
