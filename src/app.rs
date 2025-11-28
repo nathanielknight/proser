@@ -4,6 +4,8 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use tui_textarea::TextArea;
 
+use crate::reflow::{calculate_cursor_position_after_reflow, reflow_paragraphs, reflow_text};
+
 pub const MAX_LINE_WIDTH: usize = 55;
 
 pub struct App<'a> {
@@ -32,7 +34,7 @@ impl<'a> App<'a> {
                 ))?;
 
             // Re-flow paragraphs to fit the line width
-            let reflowed_lines = reflow_paragraphs(&content);
+            let reflowed_lines = reflow_paragraphs(&content, MAX_LINE_WIDTH);
             textarea = TextArea::from(reflowed_lines);
         } else {
             // Create parent directories if they don't exist
@@ -246,38 +248,20 @@ impl<'a> App<'a> {
         let para_start = para.start_line;
         let para_end = para.end_line;
 
-        // Calculate character offset within paragraph
-        let mut char_offset = 0;
-        for (idx, line) in para_lines.iter().enumerate() {
-            let line_num = para_start + idx;
-            if line_num < cursor_row {
-                char_offset += line.len() + 1; // +1 for space joining lines
-            } else if line_num == cursor_row {
-                char_offset += cursor_col.min(line.len());
-                break;
-            }
-        }
-
         // Join paragraph into single text
         let para_text = para_lines.join(" ");
 
         // Reflow the paragraph
         let reflowed_lines = reflow_text(&para_text, MAX_LINE_WIDTH);
 
-        // Calculate new cursor position from character offset
-        let mut remaining_offset = char_offset;
-        let mut new_row = para_start;
-        let mut new_col = 0;
-
-        for (idx, line) in reflowed_lines.iter().enumerate() {
-            let line_len = line.len();
-            if remaining_offset <= line_len {
-                new_row = para_start + idx;
-                new_col = remaining_offset;
-                break;
-            }
-            remaining_offset = remaining_offset.saturating_sub(line_len + 1); // +1 for the space
-        }
+        // Calculate new cursor position
+        let (new_row, new_col) = calculate_cursor_position_after_reflow(
+            &para_lines,
+            cursor_row,
+            cursor_col,
+            &reflowed_lines,
+            para_start,
+        );
 
         // Rebuild the entire document with the reflowed paragraph
         let all_lines = self.textarea.lines();
@@ -343,69 +327,3 @@ pub struct Paragraph<'a> {
     pub end_line: usize,
 }
 
-/// Re-flow paragraphs to fit within the maximum line width
-fn reflow_paragraphs(content: &str) -> Vec<String> {
-    let mut result = Vec::new();
-    let mut current_paragraph = String::new();
-
-    for line in content.lines() {
-        let trimmed = line.trim();
-
-        if trimmed.is_empty() {
-            // End of paragraph - reflow and add to result
-            if !current_paragraph.is_empty() {
-                result.extend(reflow_text(&current_paragraph, MAX_LINE_WIDTH));
-                current_paragraph.clear();
-            }
-            // Add the blank line
-            result.push(String::new());
-        } else {
-            // Add to current paragraph
-            if !current_paragraph.is_empty() {
-                current_paragraph.push(' ');
-            }
-            current_paragraph.push_str(trimmed);
-        }
-    }
-
-    // Don't forget the last paragraph
-    if !current_paragraph.is_empty() {
-        result.extend(reflow_text(&current_paragraph, MAX_LINE_WIDTH));
-    }
-
-    result
-}
-
-/// Break text into lines at word boundaries, respecting max width
-fn reflow_text(text: &str, max_width: usize) -> Vec<String> {
-    let mut lines = Vec::new();
-    let mut current_line = String::new();
-
-    for word in text.split_whitespace() {
-        if current_line.is_empty() {
-            // First word on the line
-            current_line.push_str(word);
-        } else if current_line.len() + 1 + word.len() <= max_width {
-            // Word fits on current line
-            current_line.push(' ');
-            current_line.push_str(word);
-        } else {
-            // Word doesn't fit, start new line
-            lines.push(current_line.clone());
-            current_line.clear();
-            current_line.push_str(word);
-        }
-    }
-
-    // Add the last line
-    if !current_line.is_empty() {
-        lines.push(current_line);
-    }
-
-    // Return at least one line (empty if input was empty)
-    if lines.is_empty() {
-        vec![String::new()]
-    } else {
-        lines
-    }
-}
