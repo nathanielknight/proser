@@ -109,12 +109,10 @@ impl<'a> App<'a> {
         for (idx, line) in lines.iter().enumerate() {
             if line.trim().is_empty() {
                 in_paragraph = false;
-            } else {
-                if !in_paragraph {
-                    in_paragraph = true;
-                    if idx <= cursor_row {
-                        paragraph_index += 1;
-                    }
+            } else if !in_paragraph {
+                in_paragraph = true;
+                if idx <= cursor_row {
+                    paragraph_index += 1;
                 }
             }
 

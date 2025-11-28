@@ -100,11 +100,10 @@ fn draw_text_area(f: &mut Frame, app: &App, area: Rect) {
     // Render using a custom approach that dims non-current paragraphs
     // We'll render the textarea content line by line with appropriate styling
     let lines = app.textarea.lines();
-    let mut y = 0;
 
     // Start rendering from the scroll offset
-    for (line_idx, line) in lines.iter().enumerate().skip(app.scroll_offset) {
-        if y >= text_area.height {
+    for (y, (line_idx, line)) in lines.iter().enumerate().skip(app.scroll_offset).enumerate() {
+        if y >= text_area.height as usize {
             break;
         }
 
@@ -128,13 +127,12 @@ fn draw_text_area(f: &mut Frame, app: &App, area: Rect) {
 
         let line_rect = Rect {
             x: text_area.x,
-            y: text_area.y + y,
+            y: text_area.y + y as u16,
             width: text_area.width,
             height: 1,
         };
 
         f.render_widget(line_widget, line_rect);
-        y += 1;
     }
 
     // Set cursor position - tui-textarea cursor is (row, col)

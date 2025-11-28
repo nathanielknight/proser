@@ -10,8 +10,9 @@ A minimal, distraction-free terminal application for writing prose, built with R
 
 - **Focus Mode**: Current paragraph is highlighted, all other paragraphs are dimmed using your terminal's color scheme
 - **Centered Layout**: Text displayed in a centered 55-column area for comfortable reading and writing
-- **Automatic Line Breaking**: Lines automatically break at word boundaries when reaching 55 characters, maintaining natural writing flow
-- **Paragraph Re-flowing**: Files with long lines are automatically re-flowed to 55 characters when opened, preserving paragraph structure
+- **Smart Paragraph Reflow**: Entire paragraphs automatically reflow as you type when any line exceeds 55 characters, maintaining optimal line breaks throughout
+- **Scrolling Support**: Seamlessly navigate long documents with automatic scrolling that keeps the cursor visible
+- **Undo/Redo**: Full undo/redo support with 50 levels of history
 - **Emacs/macOS Keybindings**: Full support for familiar editing shortcuts
 - **Autosave**: Automatically saves every 10 seconds
 - **UTF-8 Support**: Full Unicode text support
