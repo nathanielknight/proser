@@ -4,6 +4,8 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 use tui_textarea::TextArea;
 
+pub const MAX_LINE_WIDTH: usize = 55;
+
 pub struct App<'a> {
     pub file_path: PathBuf,
     pub textarea: TextArea<'a>,
@@ -219,8 +221,6 @@ impl<'a> App<'a> {
     /// Reflow the current paragraph to fit within MAX_LINE_WIDTH
     /// Maintains cursor position based on character offset within the paragraph
     pub fn reflow_current_paragraph(&mut self) {
-        const MAX_LINE_WIDTH: usize = 55;
-
         // Extract all needed data before any mutations
         let paragraphs = self.get_paragraphs();
         if paragraphs.is_empty() {
@@ -345,8 +345,6 @@ pub struct Paragraph<'a> {
 
 /// Re-flow paragraphs to fit within the maximum line width
 fn reflow_paragraphs(content: &str) -> Vec<String> {
-    const MAX_LINE_WIDTH: usize = 55;
-
     let mut result = Vec::new();
     let mut current_paragraph = String::new();
 

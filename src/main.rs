@@ -179,8 +179,6 @@ fn handle_key_event(app: &mut App, key: KeyEvent) -> Result<()> {
 
 /// Reflow the current paragraph if any line exceeds the text width
 fn reflow_if_needed(app: &mut App) {
-    const MAX_LINE_WIDTH: usize = 55;
-
     // Check if any line in the current paragraph exceeds max width
     let paragraphs = app.get_paragraphs();
     if paragraphs.is_empty() {
@@ -194,7 +192,7 @@ fn reflow_if_needed(app: &mut App) {
     let mut needs_reflow = false;
 
     for line_idx in para.start_line..=para.end_line {
-        if line_idx < lines.len() && lines[line_idx].len() > MAX_LINE_WIDTH {
+        if line_idx < lines.len() && lines[line_idx].len() > app::MAX_LINE_WIDTH {
             needs_reflow = true;
             break;
         }
