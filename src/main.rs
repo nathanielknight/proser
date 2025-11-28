@@ -114,6 +114,16 @@ fn handle_key_event(app: &mut App, key: KeyEvent) -> Result<()> {
             app.save()?;
             return Ok(());
         }
+        (KeyCode::Char('k'), KeyModifiers::CONTROL) => {
+            // Delete from cursor to end of line
+            let content_before = app.textarea.lines().join("\n");
+            app.textarea.delete_line_by_end();
+            let content_after = app.textarea.lines().join("\n");
+            if content_before != content_after {
+                app.mark_dirty();
+            }
+            return Ok(());
+        }
         _ => {}
     }
 
@@ -206,7 +216,6 @@ fn key_event_to_input(key: KeyEvent) -> Input {
         (KeyCode::Char('p'), true, false, _) => Input { key: Key::Up, ctrl: false, alt: false, shift },
         (KeyCode::Char('d'), true, false, _) => Input { key: Key::Delete, ctrl: false, alt: false, shift },
         (KeyCode::Char('h'), true, false, _) => Input { key: Key::Backspace, ctrl: false, alt: false, shift },
-        (KeyCode::Char('k'), true, false, _) => Input { key: Key::Delete, ctrl: true, alt: false, shift: false },
 
         // Alt bindings
         (KeyCode::Char('f'), false, true, _) => Input { key: Key::Right, ctrl: true, alt: false, shift },
