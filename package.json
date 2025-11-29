@@ -1,0 +1,7 @@
+{
+	"dependencies": {
+		"@codemirror/view": "^6.38.8",
+		"@ddietr/codemirror-themes": "^1.5.2",
+		"codemirror": "^6.0.2"
+	}
+}

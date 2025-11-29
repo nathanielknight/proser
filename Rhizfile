@@ -1,0 +1,6 @@
+(task "build"
+  (empty-dir target)
+  (exec cp index.html target/index.html )
+  (exec cp style.css target/style.css )
+  (exec esbuild --minify --bundle editor.js "--outfile=target/editor.js" )
+)
