@@ -8,6 +8,11 @@ fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
+#[tauri::command]
+fn read_file<P: AsRef<Path>>(path: p) -> io::Result<String> {
+    read_to_string(p)
+}
+
 /// Atomically save a UTF-8 string to a file.
 ///
 /// Writes the content to a temporary file in /tmp, then atomically renames it
@@ -19,10 +24,12 @@ pub fn save_file_atomic<P: AsRef<Path>>(path: P, content: &str) -> io::Result<()
     let temp_path: PathBuf = format!(
         "/tmp/proser-{}-{}",
         std::process::id(),
-        target_path.file_name()
+        target_path
+            .file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("temp")
-    ).into();
+    )
+    .into();
 
     // Write content to temporary file
     let mut temp_file = fs::File::create(&temp_path)?;
@@ -38,6 +45,7 @@ pub fn save_file_atomic<P: AsRef<Path>>(path: P, content: &str) -> io::Result<()
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![greet])
         .run(tauri::generate_context!())
