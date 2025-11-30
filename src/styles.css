@@ -6,7 +6,9 @@
 
 body {
   max-width: 40em;
-  margin: auto;
+  margin: 1em auto;
   background-color: var(--background);
   color: var(--comment);
 }
+
+
