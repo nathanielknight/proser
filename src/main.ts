@@ -2,7 +2,7 @@ import { minimalSetup } from "codemirror"
 import { EditorView, highlightActiveLine } from "@codemirror/view"
 import {dracula} from '@ddietr/codemirror-themes/dracula'
 
-import { invoke } from "@tauri-apps/api/core";
+// import { invoke } from "@tauri-apps/api/core";
 
 
 // Plugin for in-editor styling.
@@ -27,12 +27,10 @@ let view = new EditorView({
         highlightActiveLine(),
         dimOtherLines,
     ],
-    lineWrapping: true,    
 });
 
-// Insert the editor into the document
-document.getElementById("editor").insertAdjacentElement("afterbegin", view.dom);
 
 window.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("editor").insertAdjacentElement("afterbegin", view.dom);
+  // Insert the editor into the document
+  document.getElementById("editor")!.insertAdjacentElement("afterbegin", view.dom);
 });
