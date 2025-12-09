@@ -8,7 +8,7 @@ import {dracula} from '@ddietr/codemirror-themes/dracula'
 // Plugin for in-editor styling.
 const dimOtherLines = EditorView.baseTheme({
   ".cm-line:not(.cm-activeLine)": {
-    opacity: "0.2",
+    opacity: "0.4",
   },
 });
 
