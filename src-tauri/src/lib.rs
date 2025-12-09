@@ -3,14 +3,20 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+
+/// Read the contents of a file.
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn read_file(path: String) -> Result<String, String> {
+    // TODO: replace with a `Result<String, tauri::ipc::Response>`.
+    // https://v2.tauri.app/develop/calling-rust/#returning-array-buffers
+
+    fs::read_to_string(path).map_err(|e| format!("Error reading file: {}", e))
 }
 
+/// Save some content to a file.
 #[tauri::command]
-fn read_file<P: AsRef<Path>>(path: p) -> io::Result<String> {
-    read_to_string(p)
+fn write_file(path: String, content: String) -> Result<(), String> {
+    save_file_atomic(path, &content).map_err(|e| format!("Error writing file: {}", e))
 }
 
 /// Atomically save a UTF-8 string to a file.
@@ -47,7 +53,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![read_file, write_file])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
