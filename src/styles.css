@@ -2,6 +2,7 @@
   --background: #282a36;
   --foreground: #f8f8f2;
   --comment: #6272a4;
+  --typeface: "iA Writer Quattro V";
 }
 
 body {
@@ -9,7 +10,14 @@ body {
   margin: 1em auto;
   background-color: var(--background);
   color: var(--comment);
+  font-family: var(--typeface) !important;
+  font-size: 14pt;
 }
+
+.cm-scroller {
+  font-family: var(--typeface) !important;
+}
+
 
 .status-indicator {
   position: fixed;

@@ -27,12 +27,15 @@ let wordCountIndicator: HTMLDivElement;
 function updateStatusIndicator() {
   if (!statusIndicator) return;
 
+  const filename = currentFilePath
+    ? currentFilePath.split(/[\\/]/).pop() || ""
+    : "";
+
   if (isDirty) {
-    statusIndicator.textContent = "●";
+    statusIndicator.textContent = `● ${filename}`;
     statusIndicator.title = "Unsaved changes";
-    statusIndicator.style.color = "#ff5555";
   } else {
-    statusIndicator.textContent = "";
+    statusIndicator.textContent = filename;
     statusIndicator.title = "All changes saved";
   }
 }
