@@ -159,26 +159,13 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // Create and add status indicator
   statusIndicator = document.createElement("div");
-  statusIndicator.style.position = "fixed";
-  statusIndicator.style.top = "10px";
-  statusIndicator.style.right = "10px";
-  statusIndicator.style.fontSize = "20px";
-  statusIndicator.style.zIndex = "1000";
-  statusIndicator.style.userSelect = "none";
-  statusIndicator.style.cursor = "default";
+  statusIndicator.className = "status-indicator";
   document.body.appendChild(statusIndicator);
   updateStatusIndicator();
 
   // Create and add word count indicator
   wordCountIndicator = document.createElement("div");
-  wordCountIndicator.style.position = "fixed";
-  wordCountIndicator.style.top = "10px";
-  wordCountIndicator.style.left = "10px";
-  wordCountIndicator.style.fontSize = "14px";
-  wordCountIndicator.style.opacity = "0.6";
-  wordCountIndicator.style.zIndex = "1000";
-  wordCountIndicator.style.userSelect = "none";
-  wordCountIndicator.style.cursor = "default";
+  wordCountIndicator.className = "word-count-indicator";
   document.body.appendChild(wordCountIndicator);
   updateWordCount();
 
