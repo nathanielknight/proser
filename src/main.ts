@@ -1,9 +1,11 @@
 import { minimalSetup } from "codemirror"
 import { EditorView, highlightActiveLine } from "@codemirror/view"
 import {dracula} from '@ddietr/codemirror-themes/dracula'
+import { open, save } from "@tauri-apps/plugin-dialog"
+import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs"
 
-// import { invoke } from "@tauri-apps/api/core";
-
+// Track the currently opened file path
+let currentFilePath: string | undefined = undefined;
 
 // Plugin for in-editor styling.
 const dimOtherLines = EditorView.baseTheme({
@@ -29,8 +31,92 @@ let view = new EditorView({
     ],
 });
 
+const setEditorContent = (content: string): void => {
+  view.dispatch({
+    changes: {
+      from: 0,
+      to: view.state.doc.length,
+      insert: content
+    }
+  });
+}
+
+// File operation functions
+async function saveFile() {
+  const content = view.state.doc.toString();
+
+  if (!currentFilePath) {
+    // No file path set, prompt user to choose location
+    const filePath = await save({
+      filters: [{
+        name: 'Text Files',
+        extensions: ['txt', 'md', '*']
+      }]
+    });
+
+    if (!filePath) return; // User cancelled
+    currentFilePath = filePath;
+  }
+
+  await writeTextFile(currentFilePath, content);
+}
+
+async function saveFileAs() {
+  const content = view.state.doc.toString();
+
+  const filePath = await save({
+    filters: [{
+      name: 'Text Files',
+      extensions: ['txt', 'md', '*']
+    }]
+  });
+
+  if (!filePath) return; // User cancelled
+
+  currentFilePath = filePath;
+  await writeTextFile(currentFilePath, content);
+}
+
+async function openFile() {
+  const filePath = await open({
+    multiple: false,
+    filters: [{
+      name: 'Text Files',
+      extensions: ['txt', 'md', '*']
+    }]
+  });
+
+  if (!filePath) return; // User cancelled
+
+  const content = await readTextFile(filePath as string);
+  currentFilePath = filePath as string;
+
+  // Replace editor content
+  setEditorContent(content);
+}
 
 window.addEventListener("DOMContentLoaded", () => {
+  console.log("initializing");
   // Insert the editor into the document
   document.getElementById("editor")!.insertAdjacentElement("afterbegin", view.dom);
+
+  // Add keyboard shortcuts for file operations
+  window.addEventListener("keydown", (e) => {
+    // Check for Command key (macOS) or Ctrl key (Windows/Linux)
+    if (e.metaKey || e.ctrlKey) {
+      if (e.key === 's' && e.shiftKey) {
+        // Command+Shift+S: Save As
+        e.preventDefault();
+        saveFileAs();
+      } else if (e.key === 's') {
+        // Command+S: Save
+        e.preventDefault();
+        saveFile();
+      } else if (e.key === 'o') {
+        // Command+O: Open
+        e.preventDefault();
+        openFile();
+      }
+    }
+  });
 });
