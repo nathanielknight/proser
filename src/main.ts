@@ -7,11 +7,44 @@ import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs"
 // Track the currently opened file path
 let currentFilePath: string | undefined = undefined;
 
+// Track whether the file has unsaved changes
+let isDirty: boolean = false;
+
 // Plugin for in-editor styling.
 const dimOtherLines = EditorView.baseTheme({
   ".cm-line:not(.cm-activeLine)": {
     opacity: "0.4",
   },
+});
+
+// Status indicator element
+let statusIndicator: HTMLDivElement;
+
+// Update the status indicator UI
+function updateStatusIndicator() {
+  if (!statusIndicator) return;
+
+  if (isDirty) {
+    statusIndicator.textContent = "●";
+    statusIndicator.title = "Unsaved changes";
+    statusIndicator.style.color = "#ff5555";
+  } else {
+    statusIndicator.textContent = "";
+    statusIndicator.title = "All changes saved";
+  }
+}
+
+// Set dirty status and update indicator
+function setDirty(dirty: boolean) {
+  isDirty = dirty;
+  updateStatusIndicator();
+}
+
+// Extension to track document changes
+const trackChanges = EditorView.updateListener.of((update) => {
+  if (update.docChanged) {
+    setDirty(true);
+  }
 });
 
 const INITIAL = `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
@@ -28,6 +61,7 @@ let view = new EditorView({
         dracula,
         highlightActiveLine(),
         dimOtherLines,
+        trackChanges,
     ],
 });
 
@@ -59,6 +93,7 @@ async function saveFile() {
   }
 
   await writeTextFile(currentFilePath, content);
+  setDirty(false);
 }
 
 async function saveFileAs() {
@@ -75,6 +110,7 @@ async function saveFileAs() {
 
   currentFilePath = filePath;
   await writeTextFile(currentFilePath, content);
+  setDirty(false);
 }
 
 async function openFile() {
@@ -93,12 +129,25 @@ async function openFile() {
 
   // Replace editor content
   setEditorContent(content);
+  setDirty(false);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   console.log("initializing");
   // Insert the editor into the document
   document.getElementById("editor")!.insertAdjacentElement("afterbegin", view.dom);
+
+  // Create and add status indicator
+  statusIndicator = document.createElement("div");
+  statusIndicator.style.position = "fixed";
+  statusIndicator.style.top = "10px";
+  statusIndicator.style.right = "10px";
+  statusIndicator.style.fontSize = "20px";
+  statusIndicator.style.zIndex = "1000";
+  statusIndicator.style.userSelect = "none";
+  statusIndicator.style.cursor = "default";
+  document.body.appendChild(statusIndicator);
+  updateStatusIndicator();
 
   // Add keyboard shortcuts for file operations
   window.addEventListener("keydown", (e) => {
