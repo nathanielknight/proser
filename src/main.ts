@@ -20,6 +20,9 @@ const dimOtherLines = EditorView.baseTheme({
 // Status indicator element
 let statusIndicator: HTMLDivElement;
 
+// Word count indicator element
+let wordCountIndicator: HTMLDivElement;
+
 // Update the status indicator UI
 function updateStatusIndicator() {
   if (!statusIndicator) return;
@@ -34,6 +37,22 @@ function updateStatusIndicator() {
   }
 }
 
+// Count words in text
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  if (trimmed === "") return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+// Update the word count display
+function updateWordCount() {
+  if (!wordCountIndicator) return;
+
+  const text = view.state.doc.toString();
+  const wordCount = countWords(text);
+  wordCountIndicator.textContent = `${wordCount} words`;
+}
+
 // Set dirty status and update indicator
 function setDirty(dirty: boolean) {
   isDirty = dirty;
@@ -44,6 +63,7 @@ function setDirty(dirty: boolean) {
 const trackChanges = EditorView.updateListener.of((update) => {
   if (update.docChanged) {
     setDirty(true);
+    updateWordCount();
   }
 });
 
@@ -148,6 +168,19 @@ window.addEventListener("DOMContentLoaded", () => {
   statusIndicator.style.cursor = "default";
   document.body.appendChild(statusIndicator);
   updateStatusIndicator();
+
+  // Create and add word count indicator
+  wordCountIndicator = document.createElement("div");
+  wordCountIndicator.style.position = "fixed";
+  wordCountIndicator.style.top = "10px";
+  wordCountIndicator.style.left = "10px";
+  wordCountIndicator.style.fontSize = "14px";
+  wordCountIndicator.style.opacity = "0.6";
+  wordCountIndicator.style.zIndex = "1000";
+  wordCountIndicator.style.userSelect = "none";
+  wordCountIndicator.style.cursor = "default";
+  document.body.appendChild(wordCountIndicator);
+  updateWordCount();
 
   // Add keyboard shortcuts for file operations
   window.addEventListener("keydown", (e) => {
